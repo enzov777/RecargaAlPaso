@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Panel Ejecutivo USSD – Entel Bolivia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+    --celeste:#00b4d8;
+    --celeste-oscuro:#0096c7;
+    --blanco:#ffffff;
+    --negro:#000000;
+}
+
+body{
+    margin:0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background:#000;
+    color:#fff;
+}
+
+header{
+    background:var(--celeste);
+    color:#000;
+    text-align:center;
+    padding:15px;
+    font-size:20px;
+    font-weight:bold;
+}
+
+.container{
+    padding:15px;
+}
+
+.card{
+    background:#272626;
+    border:1px solid var(--celeste);
+    border-radius:12px;
+    padding:50px;
+    margin-bottom:20px;
+}
+
+.card h3{
+    margin-top:0;
+    color:var(--celeste);
+    text-align:center;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border-radius:8px;
+    border:1px solid var(--celeste);
+    background:#000;
+    color:#fff;
+    font-size:16px;
+}
+
+input::placeholder{
+    color:#aaa;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.2s;
+}
+
+.btn-main{
+    background:var(--celeste);
+    color:#000;
+}
+
+.btn-main:hover{
+    background:var(--celeste-oscuro);
+    color:#fff;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap:10px;
+}
+
+.note{
+    text-align:center;
+    font-size:13px;
+    color:#ccc;
+    margin-top:10px;
+}
+
+.alert{
+    background:#001d27;
+    border:1px solid var(--celeste);
+    border-radius:8px;
+    padding:10px;
+    font-size:13px;
+    color:#7fdfff;
+    text-align:center;
+    margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<header>
+    Panel de Transferencias RAP – Entel Bolivia
+</header>
+
+<div class="container">
+
+    <!-- Número de destino -->
+    <div class="card">
+        <h3>Número de destino</h3>
+        <input 
+            type="tel" 
+            id="numero" 
+            placeholder="Ej: 71234567"
+            maxlength="8"
+            pattern="[0-9]{8}"
+            oninput="this.value = this.value.replace(/[^0-9]/g,'')"
+        >
+        <div class="note">
+        </div>
+    </div>
+
+    <!-- Otro monto -->
+    <div class="card">
+        <h3>Credito a transferir</h3>
+        <input type="number" id="otroMonto" placeholder="Ingresa el monto en Bs">
+        <button class="btn-main" onclick="transferirOtroMonto()">Transferir monto personalizado</button>
+    </div>
+   	
+
+    <!-- Transferencias rápidas -->
+    <div class="card">
+        <h3>Transferencias rápidas</h3>
+        <div class="note">
+            Disponibles para todos los clientes.<br>
+            ⚠ Si el cliente tiene <b>Día Entel activo</b>, se debe enviar el credito en los montos de 10, 15, 30, 50 y 100 Bs.
+        </div>
+
+        <div class="grid">
+            <button class="btn-main" onclick="transferirMonto(10)">10 Bs</button>
+            <button class="btn-main" onclick="transferirMonto(15)">15 Bs</button>
+            <button class="btn-main" onclick="transferirMonto(30)">30 Bs</button>
+            <button class="btn-main" onclick="transferirMonto(50)">50 Bs</button>
+            <button class="btn-main" onclick="transferirMonto(100)">100 Bs</button>
+        </div>
+
+        <div class="alert">
+            📌 Recordatorio para clientes con <b>Día Entel activo</b>:<br>
+            Antes de transferir deben activar su Dia Entel marcando desde su propio celular:<br>
+            <b>*10*3*1#</b><br><br>
+            Esta acción no se ejecuta desde la plataforma.  
+            Es solo una guía para el cliente.
+        </div>
+ </div>
+    <!-- Menú USSD -->
+    <div class="card">
+        <h3>Menú USSD Entel</h3>
+        <button class="btn-main" onclick="ejecutarUSSD('*133%23')">
+            Abrir menú *133#
+        </button>
+        <div class="note">
+            Luego marca manualmente:<br>
+            1 = Saldo transferencia | 2 = Saldo prepago | 3 = Consulta transferencias
+        </div>
+    </div>
+
+    <div class="note">
+        ⚠ Funciona solo en Android. El navegador abrirá el marcador y debes presionar “Llamar”.  
+      </div>
+
+</div>
+
+<script>
+function ejecutarUSSD(codigo){
+    window.location.href = "tel:" + codigo;
+}
+
+function validarNumero(numero){
+    if(numero.length !== 8){
+        alert("El número de destino debe tener exactamente 8 dígitos.");
+        return false;
+    }
+    return true;
+}
+
+function transferirMonto(monto){
+    const numero = document.getElementById("numero").value.trim();
+
+    if(!validarNumero(numero)){
+        return;
+    }
+
+    const ussd = `*133*${numero}*${monto}%23`;
+    ejecutarUSSD(ussd);
+}
+
+function transferirOtroMonto(){
+    const numero = document.getElementById("numero").value.trim();
+    const monto = document.getElementById("otroMonto").value.trim();
+
+    if(!validarNumero(numero)){
+        return;
+    }
+
+    if(!monto || monto <= 0){
+        alert("Ingresa un monto válido.");
+        return;
+    }
+
+    const ussd = `*133*${numero}*${monto}%23`;
+    ejecutarUSSD(ussd);
+}
+</script>
+
+</body>
+</html>
